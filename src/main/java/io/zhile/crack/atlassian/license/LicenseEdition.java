@@ -11,4 +11,5 @@ public enum LicenseEdition {
     PROFESSIONAL,
     ENTERPRISE,
     UNLIMITED,
+    DATA_CENTER
 }
