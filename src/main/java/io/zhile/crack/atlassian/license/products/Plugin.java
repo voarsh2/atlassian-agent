@@ -30,6 +30,6 @@ abstract public class Plugin extends LicenseProperty {
     }
 
     public void setEnterprise(boolean enterprise) {
-        data.put(productProperty("enterprise"), String.valueOf(enterprise));
+        data.put(productProperty("DataCenter"), String.valueOf(enterprise));
     }
 }
