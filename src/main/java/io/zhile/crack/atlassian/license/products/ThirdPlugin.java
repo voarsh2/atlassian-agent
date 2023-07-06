@@ -24,11 +24,7 @@ public class ThirdPlugin extends Plugin {
     }
 
     @Override
-public void setLicenseType(LicenseType licenseType) {
-    if (licenseType == LicenseType.DATA_CENTER) {
-        data.put("LicenseTypeName", "datacenter");
-    } else {
+    public void setLicenseType(LicenseType licenseType) {
         data.put("LicenseTypeName", licenseType.toString());
     }
-}
 }
