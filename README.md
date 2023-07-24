@@ -27,7 +27,7 @@
 
 
 ### Latest build version:
-[atlassian-agent-jar-with-dependencies.jar](https://bamboo.hosttweb.com/artifact/AA-AA/OR/build-latest/jar/atlassian-agent-jar-with-dependencies.jar)
+[atlassian-agent-jar-with-dependencies.jar](https://bamboo.hosttweb.com/artifact/AA-AA/JOB1/build-latest/jar/atlassian-agent-jar-with-dependencies.jar)
 
 ## Instructions for use
 
