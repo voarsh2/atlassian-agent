@@ -26,6 +26,10 @@
 * 提供基于java的命令行 keygen，更方便在终端环境使用。
 * 开源项目，你知道破解时都做了什么。
 
+
+### Latest build version:
+[atlassian-agent-jar-with-dependencies.jar](https://bamboo.hosttweb.com/artifact/AA-AA/OR/build-latest/jar/atlassian-agent-jar-with-dependencies.jar)
+
 ### 直接下载
 * 直接下载本项目[release](https://github.com/pengzhile/atlassian-agent/releases)包。
 
