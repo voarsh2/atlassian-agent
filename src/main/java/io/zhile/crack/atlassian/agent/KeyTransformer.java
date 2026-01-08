@@ -1,13 +1,14 @@
 package io.zhile.crack.atlassian.agent;
+
 import javassist.*;
 
-import java.io.File;
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.IllegalClassFormatException;
 import java.security.ProtectionDomain;
 import java.util.Arrays;
-import java.util.Map;
-import java.util.Objects;
+import java.io.ByteArrayInputStream; // Import for the inserted code to resolve
+import java.io.DataInputStream; // Import for the inserted code to resolve
+import java.nio.charset.StandardCharsets; // Import for the inserted code to resolve
 
 /**
  * @author pengzhile
@@ -29,7 +30,7 @@ public class KeyTransformer implements ClassFileTransformer {
         if (className.equals(CN_KEY_SPEC)) {
             return handleKeySpec();
         } else if (className.equals(LICENSE_DECODER_PATH)) {
-            return handleLicenseDecoder();
+            return handleLicenseDecoder(loader);
         }
 
         return classfileBuffer;
@@ -74,24 +75,16 @@ public class KeyTransformer implements ClassFileTransformer {
      * @return 修改过的类的字节码
      * @throws IllegalClassFormatException 当某些地方出问题了就会抛出这个异常
      */
-    private byte[] handleLicenseDecoder() throws IllegalClassFormatException {
+    private byte[] handleLicenseDecoder(ClassLoader loader) throws IllegalClassFormatException {
         try {
-            // 我不知道怎么从 com.atlassian.bitbucket.internal.launcher.BitbucketServerLauncher 读取这个路径，所以我直接 HARD CODE
-            // Forgive me pls...
+            // Use a ClassPool that defaults to the system classpath (includes JDK classes)
+            ClassPool cp = new ClassPool(true);
 
-            Map<String, String> osEnv = System.getenv();
-            String binDir = osEnv.get("BIN_DIR");
-            String path = binDir.replace("bin", "app/WEB-INF/lib");
-            File libs = new File(path);
-            ClassPool cp = ClassPool.getDefault();
-
-            Arrays.stream(Objects.requireNonNull(libs.listFiles())).map(File::getAbsolutePath).forEach((it) -> {
-                try {
-                    cp.insertClassPath(it);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            });
+            // Append the classpath of the loader that loaded the target class.
+            // This ensures we can resolve classes available to the target class (e.g. libraries in WEB-INF/lib).
+            if (loader != null) {
+                cp.appendClassPath(new LoaderClassPath(loader));
+            }
 
             cp.importPackage("com.atlassian.extras.common.LicenseException");
             cp.importPackage("com.atlassian.extras.common.org.springframework.util.DefaultPropertiesPersister");
@@ -120,7 +113,7 @@ public class KeyTransformer implements ClassFileTransformer {
             cp.importPackage("java.util.zip.InflaterInputStream");
             cp.importPackage("org.apache.commons.codec.binary.Base64");
 
-            CtClass target = cp.getCtClass(LICENSE_DECODER_CLASS);
+            CtClass target = cp.get(LICENSE_DECODER_CLASS);
             CtMethod verifyLicenseHash = target.getDeclaredMethod("verifyLicenseHash");
             verifyLicenseHash.setBody("{System.out.println(\"atlassian-agent: skip license hash check\");}");
             CtMethod checkAndGetLicenseText = target.getDeclaredMethod("checkAndGetLicenseText");
